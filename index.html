@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>KURTIS LIFTS — 90-Day Aesthetic System</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e0d0b;
+  --surface: #161410;
+  --card: #1c1a16;
+  --card2: #201e1a;
+  --border: #2a2620;
+  --border2: #322e28;
+  --accent: #c9973f;
+  --accent-dim: #9a6e28;
+  --accent-glow: rgba(201,151,63,.12);
+  --text: #e8e2d8;
+  --text-dim: #b5a99a;
+  --muted: #635b50;
+  --red: #c0392b;
+  --green: #3a7d5a;
+  --font-serif: 'Cormorant Garamond', serif;
+  --font-sans: 'DM Sans', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { background:var(--bg); color:var(--text); font-family:var(--font-sans); max-width:420px; margin:0 auto; min-height:100vh; }
+
+/* subtle grain overlay */
+body::before {
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:.35;
+}
+
+#loader {
+  position:fixed; inset:0; z-index:9999; background:var(--bg);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px;
+}
+.loader-k { font-family:var(--font-serif); font-size:100px; color:var(--text); line-height:1; font-weight:300; animation: fade-up 1s ease forwards; opacity:0; transform:translateY(20px); text-shadow: 0 0 60px rgba(201,151,63,.25); }
+@keyframes fade-up { to{opacity:1;transform:translateY(0)} }
+.loader-tagline { font-family:var(--font-mono); font-size:9px; color:var(--muted); letter-spacing:.3em; text-transform:uppercase; animation: fade-up 1s .3s ease forwards; opacity:0; transform:translateY(10px); }
+.loader-name-full { font-family:var(--font-serif); font-size:18px; color:var(--text-dim); letter-spacing:.2em; font-weight:300; animation: fade-up 1s .6s ease forwards; opacity:0; transform:translateY(10px); }
+.loader-bar-wrap { width:100px; height:1px; background:#1e1c18; overflow:hidden; animation: fade-up .5s .9s ease forwards; opacity:0; }
+.loader-bar { height:100%; background:var(--accent); width:0; animation:fill 3s 1s ease forwards; box-shadow:0 0 8px var(--accent); }
+@keyframes fill { to{width:100%} }
+
+#topbar {
+  position:sticky; top:0; z-index:100;
+  background:rgba(14,13,11,.92); backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:12px 16px; display:flex; align-items:center; justify-content:space-between;
+}
+.topbar-brand { font-family:var(--font-serif); font-size:18px; font-weight:300; letter-spacing:.05em; color:var(--text); }
+.topbar-day { font-family:var(--font-mono); font-size:10px; color:var(--muted); }
+
+#nav {
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:420px; z-index:100;
+  background:rgba(14,13,11,.96); border-top:1px solid var(--border);
+  backdrop-filter:blur(16px); display:flex;
+}
+.nav-btn { flex:1; padding:10px 4px 12px; display:flex; flex-direction:column; align-items:center; gap:3px; background:none; border:none; color:var(--muted); cursor:pointer; font-family:var(--font-mono); font-size:8px; letter-spacing:.08em; transition:color .2s; }
+.nav-btn.active { color:var(--accent); }
+.nav-btn svg { width:16px; height:16px; }
+
+main { padding:16px 16px 100px; position:relative; z-index:1; }
+.tab { display:none; }
+.tab.active { display:block; }
+
+.card { background:var(--card); border:1px solid var(--border); border-radius:2px; padding:16px; margin-bottom:10px; }
+.card-label { font-family:var(--font-mono); font-size:8px; color:var(--accent); letter-spacing:.25em; text-transform:uppercase; margin-bottom:10px; }
+
+/* HOME */
+.hero-name { font-family:var(--font-serif); font-size:38px; font-weight:300; color:var(--text); line-height:1; }
+.hero-subtitle { font-family:var(--font-sans); font-size:11px; color:var(--muted); margin-top:6px; }
+.hero-italic { font-family:var(--font-serif); font-style:italic; font-size:14px; color:var(--accent); margin-top:4px; }
+.before-after-strip { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+.before-after-cell { background:var(--surface); border:1px solid var(--border); border-radius:2px; padding:10px; text-align:center; }
+.ba-label { font-family:var(--font-mono); font-size:7px; color:var(--muted); letter-spacing:.15em; margin-bottom:4px; }
+.ba-val { font-family:var(--font-serif); font-size:22px; color:var(--text); }
+.ba-sub { font-family:var(--font-mono); font-size:7px; color:var(--muted); margin-top:2px; }
+.day-counter {
+  background:linear-gradient(135deg, #1a1712 0%, #131109 100%);
+  border:1px solid var(--border2);
+  color:var(--text); padding:10px 14px;
+  font-family:var(--font-mono); font-size:10px; letter-spacing:.15em;
+  display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+}
+.day-counter-num { font-family:var(--font-serif); font-size:28px; font-weight:600; color:var(--accent); text-shadow:0 0 20px var(--accent-glow); }
+.stats-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:10px; }
+.stat-box { background:var(--surface); border:1px solid var(--border); border-radius:2px; padding:12px 8px; text-align:center; }
+.stat-val { font-family:var(--font-serif); font-size:22px; color:var(--text); }
+.stat-lbl { font-family:var(--font-mono); font-size:7px; color:var(--muted); letter-spacing:.12em; margin-top:2px; }
+.focus-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+.focus-cell { background:var(--surface); border:1px solid var(--border); border-radius:2px; padding:10px; }
+.focus-lbl { font-family:var(--font-mono); font-size:7px; color:var(--muted); letter-spacing:.12em; }
+.focus-val { font-family:var(--font-serif); font-size:17px; color:var(--text); margin-top:4px; }
+.prog-wrap { margin-bottom:10px; }
+.prog-header { display:flex; justify-content:space-between; margin-bottom:6px; font-family:var(--font-mono); font-size:8px; color:var(--muted); }
+.prog-track { height:1px; background:var(--border2); overflow:hidden; }
+.prog-fill { height:100%; transition:width 1s ease; }
+.coach-note { font-family:var(--font-serif); font-size:15px; font-style:italic; line-height:1.7; color:var(--text-dim); border-left:1px solid var(--accent); padding-left:14px; }
+
+/* TRAINING */
+.split-row { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px; }
+.split-chip { font-family:var(--font-mono); font-size:8px; padding:4px 9px; border:1px solid var(--border); border-radius:1px; color:var(--muted); background:var(--surface); }
+.split-chip.active { border-color:var(--accent-dim); color:var(--accent); background:var(--accent-glow); }
+.day-accordion { margin-bottom:6px; }
+.day-header { background:var(--card); border:1px solid var(--border); border-radius:2px; padding:12px 14px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; font-family:var(--font-serif); font-size:15px; font-weight:600; transition:all .2s; color:var(--text); }
+.day-header:hover, .day-header.open { border-color:var(--accent-dim); background:var(--card2); color:var(--accent); }
+.day-body { display:none; }
+.day-body.open { display:block; padding:8px 0; }
+.exercise-row { background:var(--surface); border:1px solid var(--border); border-radius:2px; padding:10px 12px; margin-bottom:5px; display:flex; align-items:flex-start; gap:10px; }
+.ex-check { width:16px; height:16px; min-width:16px; accent-color:var(--accent); margin-top:3px; cursor:pointer; }
+.ex-info { flex:1; }
+.ex-name { font-family:var(--font-sans); font-size:13px; font-weight:500; color:var(--text); }
+.ex-meta { font-family:var(--font-mono); font-size:9px; color:var(--muted); margin-top:2px; }
+.ex-tip { font-family:var(--font-serif); font-size:11px; font-style:italic; color:var(--accent-dim); margin-top:4px; }
+
+/* NUTRITION */
+.macro-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+.macro-cell { background:var(--surface); border:1px solid var(--border); border-radius:2px; padding:12px; text-align:center; }
+.macro-cell.highlight { border-color:var(--accent-dim); background:var(--card2); box-shadow:0 0 20px rgba(201,151,63,.06); }
+.macro-num { font-family:var(--font-serif); font-size:24px; color:var(--text); }
+.macro-cell.highlight .macro-num { color:var(--accent); }
+.macro-unit { font-family:var(--font-mono); font-size:8px; color:var(--muted); margin-top:2px; }
+.meal-row { padding:10px 0; border-bottom:1px solid var(--border); }
+.meal-row:last-child { border-bottom:none; }
+.meal-time { font-family:var(--font-mono); font-size:8px; color:var(--accent); letter-spacing:.12em; margin-bottom:4px; }
+.meal-name { font-family:var(--font-serif); font-size:15px; color:var(--text); }
+.meal-macros { font-family:var(--font-mono); font-size:9px; color:var(--muted); margin-top:2px; }
+
+/* RECIPES */
+.recipe-card { background:var(--card); border:1px solid var(--border); border-radius:2px; margin-bottom:8px; }
+.recipe-header { padding:12px 14px; cursor:pointer; display:flex; justify-content:space-between; align-items:flex-start; color:var(--text); }
+.recipe-title { font-family:var(--font-serif); font-size:16px; color:var(--text); }
+.recipe-sub { font-family:var(--font-mono); font-size:8px; color:var(--muted); letter-spacing:.1em; margin-top:3px; }
+.recipe-macros { display:flex; gap:8px; font-family:var(--font-mono); font-size:8px; color:var(--muted); margin-top:4px; }
+.recipe-body { display:none; padding:0 14px 14px; border-top:1px solid var(--border); }
+.recipe-body.open { display:block; }
+.recipe-section { font-family:var(--font-mono); font-size:8px; color:var(--accent); letter-spacing:.2em; margin:10px 0 5px; }
+.recipe-body ul, .recipe-body ol { padding-left:16px; }
+.recipe-body li { font-family:var(--font-sans); font-size:12px; color:var(--text-dim); line-height:1.8; }
+
+/* CHECK-IN */
+.slider-block { margin-bottom:18px; }
+.slider-label { display:flex; justify-content:space-between; margin-bottom:6px; }
+.slider-name { font-family:var(--font-mono); font-size:9px; letter-spacing:.1em; color:var(--text-dim); }
+.slider-val { font-family:var(--font-serif); font-size:16px; color:var(--accent); }
+input[type=range] { width:100%; -webkit-appearance:none; height:1px; background:var(--border2); outline:none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--accent); border:2px solid var(--card); cursor:pointer; box-shadow:0 0 8px rgba(201,151,63,.4); }
+.feedback-msg { font-family:var(--font-serif); font-size:12px; font-style:italic; margin-top:4px; }
+.feedback-msg.good { color:var(--green); }
+.feedback-msg.mid { color:var(--muted); }
+.feedback-msg.bad { color:var(--red); }
+.submit-btn { width:100%; padding:14px; background:var(--accent); border:none; border-radius:2px; color:#0e0d0b; font-family:var(--font-mono); font-size:10px; letter-spacing:.2em; cursor:pointer; margin-top:8px; transition:all .2s; font-weight:700; }
+.submit-btn:hover { background:var(--text); color:var(--bg); }
+.confirm-box { display:none; text-align:center; padding:48px 16px; }
+.confirm-k { font-family:var(--font-serif); font-size:72px; font-weight:300; color:var(--accent); font-style:italic; text-shadow:0 0 40px rgba(201,151,63,.3); }
+.confirm-text { font-family:var(--font-mono); font-size:9px; color:var(--muted); letter-spacing:.2em; margin-top:12px; line-height:2.2; }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-k">K</div>
+  <div class="loader-name-full">KURTIS LIFTS</div>
+  <div class="loader-tagline">90-Day Aesthetic System</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+</div>
+
+<div id="topbar">
+  <div class="topbar-brand">Kurtis Lifts</div>
+  <div class="topbar-day">DAY 19 / 90</div>
+</div>
+
+<main>
+
+<div id="tab-home" class="tab active">
+  <div class="day-counter">
+    <div><div style="font-size:8px;letter-spacing:.15em;margin-bottom:2px;color:var(--muted)">PROGRESS</div>90-DAY AESTHETIC</div>
+    <div class="day-counter-num">19</div>
+  </div>
+  <div class="card">
+    <div class="hero-name">Kurtis</div>
+    <div class="hero-subtitle">Week 3 · Fat Loss Phase</div>
+    <div class="hero-italic">From skinny to aesthetic — the 90-day journey</div>
+  </div>
+  <div class="before-after-strip">
+    <div class="before-after-cell">
+      <div class="ba-label">STARTING POINT</div>
+      <div class="ba-val">168</div>
+      <div class="ba-sub">lbs · skinny</div>
+    </div>
+    <div class="before-after-cell">
+      <div class="ba-label">TARGET PHYSIQUE</div>
+      <div class="ba-val">158</div>
+      <div class="ba-sub">lbs · shredded</div>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-val">168</div><div class="stat-lbl">WEIGHT LBS</div></div>
+    <div class="stat-box"><div class="stat-val">13%</div><div class="stat-lbl">BODY FAT</div></div>
+    <div class="stat-box"><div class="stat-val">19</div><div class="stat-lbl">DAY STREAK</div></div>
+  </div>
+  <div class="focus-grid">
+    <div class="focus-cell"><div class="focus-lbl">Intensity</div><div class="focus-val">Moderate</div></div>
+    <div class="focus-cell"><div class="focus-lbl">Priority</div><div class="focus-val">Chest</div></div>
+    <div class="focus-cell"><div class="focus-lbl">Volume Δ</div><div class="focus-val">+5%</div></div>
+    <div class="focus-cell"><div class="focus-lbl">Protein</div><div class="focus-val">168g</div></div>
+  </div>
+  <div class="card">
+    <div class="card-label">90-Day Milestones</div>
+    <div class="prog-wrap">
+      <div class="prog-header"><span>FAT LOSS PHASE</span><span>21%</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:21%;background:var(--accent)"></div></div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-header"><span>LEAN MASS RETAINED</span><span>94%</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:94%;background:var(--green)"></div></div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-header"><span>AESTHETIC GOAL</span><span>18%</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:18%;background:var(--text-dim)"></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-label">Coach Note</div>
+    <div class="coach-note">Week 3 — the transformation is visible now. You went from skinny and insecure to building something real. Aesthetics are built in this phase. Stay consistent when it doesn't feel like it's working — that's exactly when the body is changing most.</div>
+  </div>
+</div>
+
+<div id="tab-training" class="tab">
+  <div class="card">
+    <div class="card-label">Split — Upper/Lower with Cardio</div>
+    <div class="split-row">
+      <div class="split-chip active">MON Upper A</div>
+      <div class="split-chip">TUE Lower A</div>
+      <div class="split-chip">WED Cardio</div>
+      <div class="split-chip">THU Upper B</div>
+      <div class="split-chip">FRI Lower B</div>
+      <div class="split-chip">SAT Cardio+</div>
+      <div class="split-chip">SUN Rest</div>
+    </div>
+  </div>
+  <div class="day-accordion">
+    <div class="day-header" onclick="toggleDay(this)">MON — Upper A <span>▾</span></div>
+    <div class="day-body">
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">Flat Barbell Bench</div><div class="ex-meta">4 × 8 · Rest 2 min</div><div class="ex-tip">Build the aesthetic chest that fills a shirt</div></div></div>
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">Cable Row Close Grip</div><div class="ex-meta">4 × 10 · Rest 90s</div><div class="ex-tip">Middle back density — the look from behind</div></div></div>
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">Overhead Press</div><div class="ex-meta">3 × 8 · Rest 2 min</div><div class="ex-tip">Shoulder width — transforms the silhouette</div></div></div>
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">Cable Lateral Raise</div><div class="ex-meta">3 × 15 · Rest 60s</div><div class="ex-tip">Slow and controlled — this builds the cap</div></div></div>
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">Rope Tricep Pushdown</div><div class="ex-meta">3 × 15 · Rest 60s</div><div class="ex-tip">Separation at the back of the arm</div></div></div>
+    </div>
+  </div>
+  <div class="day-accordion">
+    <div class="day-header" onclick="toggleDay(this)">TUE — Lower A <span>▾</span></div>
+    <div class="day-body">
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">Barbell Squat</div><div class="ex-meta">4 × 8 · Rest 2.5 min</div><div class="ex-tip">Quad sweep starts here — depth matters</div></div></div>
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">Romanian Deadlift</div><div class="ex-meta">4 × 10 · Rest 2 min</div><div class="ex-tip">Hip hinge — hamstring fullness</div></div></div>
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">Leg Extension</div><div class="ex-meta">3 × 12 · Rest 90s</div><div class="ex-tip">Quad isolation — the lean defined leg look</div></div></div>
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">Standing Calf Raise</div><div class="ex-meta">4 × 20 · Rest 60s</div><div class="ex-tip">Full stretch at bottom every rep</div></div></div>
+    </div>
+  </div>
+  <div class="day-accordion">
+    <div class="day-header" onclick="toggleDay(this)">WED — Cardio 30 min <span>▾</span></div>
+    <div class="day-body">
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">Incline Treadmill Walk</div><div class="ex-meta">30 min · 3.5mph · 10° incline</div><div class="ex-tip">Fat loss without muscle sacrifice — low intensity is correct</div></div></div>
+    </div>
+  </div>
+  <div class="day-accordion">
+    <div class="day-header" onclick="toggleDay(this)">THU — Upper B <span>▾</span></div>
+    <div class="day-body">
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">Incline Dumbbell Press</div><div class="ex-meta">4 × 10 · Rest 90s</div><div class="ex-tip">Upper chest = aesthetic chest. Controlled descent</div></div></div>
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">Pull-Up</div><div class="ex-meta">4 × 8 · Rest 2 min</div><div class="ex-tip">V-taper is the aesthetic foundation — earn every rep</div></div></div>
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">DB Lateral Raise</div><div class="ex-meta">4 × 15 · Rest 60s</div><div class="ex-tip">Slight forward lean — hits side delt directly</div></div></div>
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">Face Pull</div><div class="ex-meta">3 × 20 · Rest 60s</div><div class="ex-tip">Rear delt — the look that pops in photos</div></div></div>
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">EZ Bar Curl</div><div class="ex-meta">3 × 12 · Rest 60s</div><div class="ex-tip">Bicep peak — supinate at top for full contraction</div></div></div>
+    </div>
+  </div>
+  <div class="day-accordion">
+    <div class="day-header" onclick="toggleDay(this)">FRI — Lower B <span>▾</span></div>
+    <div class="day-body">
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">Bulgarian Split Squat</div><div class="ex-meta">4 × 10 each · Rest 2 min</div><div class="ex-tip">Single leg work — symmetry and quad definition</div></div></div>
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">Hip Thrust</div><div class="ex-meta">4 × 12 · Rest 90s</div><div class="ex-tip">Glute development — complete the athletic look</div></div></div>
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">Leg Curl</div><div class="ex-meta">3 × 12 · Rest 90s</div><div class="ex-tip">Hamstring isolation — full range, full development</div></div></div>
+    </div>
+  </div>
+  <div class="day-accordion">
+    <div class="day-header" onclick="toggleDay(this)">SAT — Extended Cardio 45 min <span>▾</span></div>
+    <div class="day-body">
+      <div class="exercise-row"><input class="ex-check" type="checkbox"><div class="ex-info"><div class="ex-name">Incline Treadmill Walk</div><div class="ex-meta">45 min · 3.5mph · 12° incline</div><div class="ex-tip">Weekend push — this week adds 15 min for accelerated fat loss</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-nutrition" class="tab">
+  <div class="card">
+    <div class="card-label">Macros — Fat Loss Protocol</div>
+    <div class="macro-grid">
+      <div class="macro-cell"><div class="macro-num">1,848</div><div class="macro-unit">CALORIES</div></div>
+      <div class="macro-cell highlight"><div class="macro-num">168g</div><div class="macro-unit">PROTEIN ✦</div></div>
+      <div class="macro-cell"><div class="macro-num">168g</div><div class="macro-unit">CARBS</div></div>
+      <div class="macro-cell"><div class="macro-num">62g</div><div class="macro-unit">FAT</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-label">Meal Structure</div>
+    <div class="meal-row"><div class="meal-time">07:30</div><div class="meal-name">Morning Lean Stack</div><div class="meal-macros">420 kcal · P 42g · C 38g · F 14g</div></div>
+    <div class="meal-row"><div class="meal-time">12:00</div><div class="meal-name">Midday Fuel</div><div class="meal-macros">480 kcal · P 50g · C 48g · F 16g</div></div>
+    <div class="meal-row"><div class="meal-time">15:30</div><div class="meal-name">Pre-Workout Carb Load</div><div class="meal-macros">340 kcal · P 30g · C 42g · F 8g</div></div>
+    <div class="meal-row"><div class="meal-time">19:00</div><div class="meal-name">Recovery Dinner</div><div class="meal-macros">450 kcal · P 46g · C 40g · F 14g</div></div>
+    <div class="meal-row"><div class="meal-time">21:30</div><div class="meal-name">Night Protein</div><div class="meal-macros">158 kcal · P 28g · C 0g · F 4g</div></div>
+  </div>
+  <div class="card">
+    <div class="card-label">Week 3 Note</div>
+    <div class="coach-note">Deficit maintained. Cardio adds 15 min Saturday. If fatigue is very high, add 30g carbs to pre-training meal. The shred happens in weeks 4–8 — stay the course now.</div>
+  </div>
+</div>
+
+<div id="tab-recipes" class="tab">
+  <div class="recipe-card">
+    <div class="recipe-header" onclick="toggleRecipe(this)">
+      <div><div class="recipe-title">Shredded Chicken Bowl</div><div class="recipe-sub">MIDDAY FUEL · MEAL PREP FRIENDLY</div><div class="recipe-macros"><span>480 kcal</span><span>P 50g</span><span>C 48g</span><span>F 12g</span></div></div><span style="color:var(--muted)">▾</span>
+    </div>
+    <div class="recipe-body">
+      <div class="recipe-section">INGREDIENTS</div>
+      <ul><li>180g chicken breast</li><li>¾ cup white rice</li><li>½ cup black beans</li><li>Salsa, lime juice, cilantro, cumin</li></ul>
+      <div class="recipe-section">METHOD</div>
+      <ol><li>Cook chicken, shred with two forks. Cook rice. Warm beans.</li><li>Layer rice, chicken, beans, salsa. Finish with lime.</li></ol>
+    </div>
+  </div>
+  <div class="recipe-card">
+    <div class="recipe-header" onclick="toggleRecipe(this)">
+      <div><div class="recipe-title">Greek Yogurt Power Breakfast</div><div class="recipe-sub">MORNING · FAST AND LEAN</div><div class="recipe-macros"><span>400 kcal</span><span>P 42g</span><span>C 38g</span><span>F 10g</span></div></div><span style="color:var(--muted)">▾</span>
+    </div>
+    <div class="recipe-body">
+      <div class="recipe-section">INGREDIENTS</div>
+      <ul><li>300g Greek yogurt (0% fat)</li><li>½ cup granola (low sugar)</li><li>1 scoop protein powder</li><li>Handful blueberries, 1 tsp honey</li></ul>
+      <div class="recipe-section">METHOD</div>
+      <ol><li>Mix protein into yogurt until smooth.</li><li>Top with granola, berries, honey. Eat immediately.</li></ol>
+    </div>
+  </div>
+  <div class="recipe-card">
+    <div class="recipe-header" onclick="toggleRecipe(this)">
+      <div><div class="recipe-title">Lean Turkey Pasta</div><div class="recipe-sub">POST-TRAINING · RECOVERY CARBS</div><div class="recipe-macros"><span>520 kcal</span><span>P 52g</span><span>C 55g</span><span>F 12g</span></div></div><span style="color:var(--muted)">▾</span>
+    </div>
+    <div class="recipe-body">
+      <div class="recipe-section">INGREDIENTS</div>
+      <ul><li>180g lean ground turkey</li><li>90g pasta (dry weight)</li><li>½ cup marinara sauce</li><li>Garlic, Italian herbs, 10g parmesan</li></ul>
+      <div class="recipe-section">METHOD</div>
+      <ol><li>Cook pasta al dente. Brown turkey with garlic. Add marinara 5 min.</li><li>Toss pasta with sauce. Parmesan on top.</li></ol>
+    </div>
+  </div>
+  <div class="recipe-card">
+    <div class="recipe-header" onclick="toggleRecipe(this)">
+      <div><div class="recipe-title">Egg White Omelette</div><div class="recipe-sub">LOW FAT MORNING · HIGH PROTEIN</div><div class="recipe-macros"><span>320 kcal</span><span>P 38g</span><span>C 28g</span><span>F 6g</span></div></div><span style="color:var(--muted)">▾</span>
+    </div>
+    <div class="recipe-body">
+      <div class="recipe-section">INGREDIENTS</div>
+      <ul><li>8 egg whites, 2 slices whole wheat toast</li><li>Spinach, mushrooms, onion, hot sauce</li></ul>
+      <div class="recipe-section">METHOD</div>
+      <ol><li>Sauté veggies. Pour egg whites over, cook low and slow.</li><li>Fold, serve with toast.</li></ol>
+    </div>
+  </div>
+  <div class="recipe-card">
+    <div class="recipe-header" onclick="toggleRecipe(this)">
+      <div><div class="recipe-title">Tuna + Rice Cakes</div><div class="recipe-sub">AFTERNOON SNACK · ULTRA LEAN</div><div class="recipe-macros"><span>240 kcal</span><span>P 32g</span><span>C 22g</span><span>F 4g</span></div></div><span style="color:var(--muted)">▾</span>
+    </div>
+    <div class="recipe-body">
+      <div class="recipe-section">INGREDIENTS</div>
+      <ul><li>1 can tuna in water (drained)</li><li>4 rice cakes, 1 tbsp light mayo</li><li>Lemon juice, celery, salt</li></ul>
+      <div class="recipe-section">METHOD</div>
+      <ol><li>Mix tuna, mayo, lemon, celery. Spoon onto rice cakes. Takes 3 minutes.</li></ol>
+    </div>
+  </div>
+  <div class="recipe-card">
+    <div class="recipe-header" onclick="toggleRecipe(this)">
+      <div><div class="recipe-title">Cottage Cheese Night Bowl</div><div class="recipe-sub">BEFORE BED · CASEIN PROTEIN</div><div class="recipe-macros"><span>200 kcal</span><span>P 30g</span><span>C 10g</span><span>F 4g</span></div></div><span style="color:var(--muted)">▾</span>
+    </div>
+    <div class="recipe-body">
+      <div class="recipe-section">INGREDIENTS</div>
+      <ul><li>250g low-fat cottage cheese</li><li>Cinnamon, 5 walnuts, vanilla extract</li></ul>
+      <div class="recipe-section">METHOD</div>
+      <ol><li>Mix cinnamon and vanilla into cottage cheese. Top with walnuts.</li><li>Eat 30 min before sleep. Casein keeps you anabolic overnight.</li></ol>
+    </div>
+  </div>
+</div>
+
+<div id="tab-checkin" class="tab">
+  <div id="checkin-form">
+    <div class="card">
+      <div class="card-label">Weekly Check-In — Week 3 / Day 19</div>
+      <div class="slider-block">
+        <div class="slider-label"><span class="slider-name">Training Quality</span><span class="slider-val" id="v1">7</span></div>
+        <input type="range" min="1" max="10" value="7" oninput="updateSlider(this,'v1','f1')">
+        <div id="f1" class="feedback-msg mid">Solid effort — stay consistent</div>
+      </div>
+      <div class="slider-block">
+        <div class="slider-label"><span class="slider-name">Nutrition Adherence</span><span class="slider-val" id="v2">7</span></div>
+        <input type="range" min="1" max="10" value="7" oninput="updateSlider(this,'v2','f2')">
+        <div id="f2" class="feedback-msg mid">On track for the shred</div>
+      </div>
+      <div class="slider-block">
+        <div class="slider-label"><span class="slider-name">Sleep Quality</span><span class="slider-val" id="v3">8</span></div>
+        <input type="range" min="1" max="10" value="8" oninput="updateSlider(this,'v3','f3')">
+        <div id="f3" class="feedback-msg good">Recovery is optimised</div>
+      </div>
+      <div class="slider-block">
+        <div class="slider-label"><span class="slider-name">Energy Level</span><span class="slider-val" id="v4">7</span></div>
+        <input type="range" min="1" max="10" value="7" oninput="updateSlider(this,'v4','f4')">
+        <div id="f4" class="feedback-msg mid">Good energy for week 4</div>
+      </div>
+      <div class="slider-block">
+        <div class="slider-label"><span class="slider-name">Current Weight (lbs)</span><span class="slider-val" id="v5">168</span></div>
+        <input type="range" min="120" max="220" value="168" oninput="document.getElementById('v5').textContent=this.value">
+      </div>
+      <button class="submit-btn" onclick="submitCheckin()">SUBMIT WEEK 3 CHECK-IN</button>
+    </div>
+  </div>
+  <div class="confirm-box" id="checkin-confirm">
+    <div class="confirm-k">✓</div>
+    <div class="confirm-text">WEEK 3 LOGGED<br>DAY 20 PROTOCOL READY<br>KEEP GOING</div>
+  </div>
+</div>
+
+</main>
+
+<nav id="nav">
+  <button class="nav-btn active" onclick="switchTab('home',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>HOME</button>
+  <button class="nav-btn" onclick="switchTab('training',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"/><path d="M20.5 10H19V8.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/><path d="M9.5 14c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5S8 21.33 8 20.5v-5c0-.83.67-1.5 1.5-1.5z"/><path d="M3.5 14H5v1.5c0 .83-.67 1.5-1.5 1.5S2 16.33 2 15.5 2.67 14 3.5 14z"/><path d="M14 12H2"/><path d="M22 12h-3"/></svg>TRAIN</button>
+  <button class="nav-btn" onclick="switchTab('nutrition',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>NUTRITION</button>
+  <button class="nav-btn" onclick="switchTab('recipes',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>RECIPES</button>
+  <button class="nav-btn" onclick="switchTab('checkin',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>CHECK-IN</button>
+</nav>
+
+<script>
+setTimeout(()=>{ const l=document.getElementById('loader'); l.style.transition='opacity .7s'; l.style.opacity='0'; setTimeout(()=>l.style.display='none',700); },3900);
+function switchTab(name,btn){ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active')); document.getElementById('tab-'+name).classList.add('active'); btn.classList.add('active'); window.scrollTo(0,0); }
+function toggleDay(h){ const b=h.nextElementSibling,open=b.classList.contains('open'); document.querySelectorAll('.day-body').forEach(x=>{x.classList.remove('open');x.previousElementSibling.classList.remove('open');}); if(!open){b.classList.add('open');h.classList.add('open');} }
+function toggleRecipe(h){ h.nextElementSibling.classList.toggle('open'); }
+function updateSlider(el,vId,fId){ const v=parseInt(el.value); document.getElementById(vId).textContent=v; const f=document.getElementById(fId); if(!f)return; if(v>=8){f.className='feedback-msg good';f.textContent='Excellent — aesthetics are being built right now';} else if(v>=5){f.className='feedback-msg mid';f.textContent='Solid — keep the standard up this week';} else{f.className='feedback-msg bad';f.textContent='Identify the weak point and fix it tomorrow';} }
+function submitCheckin(){ document.getElementById('checkin-form').style.display='none'; document.getElementById('checkin-confirm').style.display='block'; }
+</script>
+</body>
+</html>
